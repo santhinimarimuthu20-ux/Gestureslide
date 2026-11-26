@@ -1,0 +1,13 @@
+# Web app (Streamlit Community Cloud / Hugging Face Spaces) and notebook
+streamlit
+streamlit-webrtc
+mediapipe==0.10.14
+opencv-python-headless
+scikit-learn
+numpy
+pandas
+joblib
+matplotlib
+Pillow
+# Desktop version only (src/ppt_control.py): install on your own PC
+# pyautogui
