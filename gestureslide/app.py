@@ -4,6 +4,7 @@ Show a hand gesture to the browser camera and the demo slide deck moves.
 MediaPipe Hands (pretrained) finds the hand landmarks; the MLP classifier
 trained by the team decides which gesture it is.
 """
+import base64
 import collections
 import hashlib
 import time
@@ -29,6 +30,18 @@ try:
     WEBRTC_OK = True
 except Exception:                                   # app still works in photo mode
     WEBRTC_OK = False
+
+
+# ------------------------------------------------------ images (data URIs)
+# Images are embedded as base64 so that they never depend on Streamlit's
+# temporary media files (these can show as broken images after a rerun).
+def data_uri(data, mime="image/png"):
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+@st.cache_data(show_spinner=False)
+def file_uri(path):
+    return data_uri(Path(path).read_bytes())
 
 
 # ------------------------------------------------------------------- caching
@@ -77,7 +90,8 @@ with st.sidebar:
     st.write("Machine Learning based gesture control for presentations.")
     gestures_img = ROOT / "assets" / "gestures.png"
     if gestures_img.exists():
-        st.image(str(gestures_img), caption="Gestures (schematic)")
+        st.markdown(f'<img src="{file_uri(str(gestures_img))}" style="width:100%">', unsafe_allow_html=True)
+        st.caption("Gestures (schematic)")
     min_conf = st.slider("Minimum confidence", 0.30, 0.95, 0.55, 0.05)
     mirror_test = st.checkbox("Photo mode: test mirrored image too", value=True,
                               help="Picks the more confident of the normal and mirrored image.")
@@ -112,7 +126,11 @@ with right:
 
 def render_right():
     i = st.session_state.slide
-    slide_ph.image(str(SLIDES[i]), caption=f"Slide {i + 1} of {N_SLIDES}")
+    slide_ph.markdown(
+        f'<img src="{file_uri(str(SLIDES[i]))}" style="width:100%;border-radius:8px">'
+        f'<p style="text-align:center;color:gray;font-size:0.85rem;margin-top:4px">'
+        f'Slide {i + 1} of {N_SLIDES}</p>',
+        unsafe_allow_html=True)
     info_ph.caption(f"Last action: {st.session_state.last_action}")
 
 
@@ -130,8 +148,18 @@ with left:
             if frame is None:
                 st.error("Could not read the photo.")
             else:
-                label, conf, annotated = get_photo_predictor().predict(frame, both=mirror_test)
-                st.image(annotated, channels="BGR", caption=f"Prediction: {label} (confidence {conf:.2f})")
+                try:
+                    label, conf, annotated = get_photo_predictor().predict(frame, both=mirror_test)
+                except Exception as e:                       # show the reason instead of a blank page
+                    st.error(f"Prediction error: {e}")
+                    label, conf, annotated = "no hand", 0.0, None
+                if annotated is not None:
+                    ok_enc, buf = cv2.imencode(".jpg", annotated)
+                    if ok_enc:
+                        st.markdown(
+                            f'<img src="{data_uri(buf.tobytes(), "image/jpeg")}" style="width:100%;border-radius:8px">',
+                            unsafe_allow_html=True)
+                st.caption(f"Prediction: {label} (confidence {conf:.2f})")
                 sig = hashlib.md5(data).hexdigest()
                 if sig != st.session_state.last_sig:          # act once per new photo
                     st.session_state.last_sig = sig
