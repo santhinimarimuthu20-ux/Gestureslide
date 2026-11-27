@@ -7,8 +7,8 @@ Periyar Maniammai Institute of Science & Technology (PMIST)
 
 | | |
 |---|---|
-| **Live application** | https://YOUR-APP-NAME.streamlit.app  *(replace after deployment)* |
-| **GitHub repository** | https://github.com/YOUR-USERNAME/gestureslide  *(replace)* |
+| **Live application** | https://gestureslide-santhini.streamlit.app |
+| **GitHub repository** | https://github.com/santhinimarimuthu20-ux/Gestureslide |
 
 ## Problem statement
 Presentations are normally controlled with a keyboard, a mouse or a hand-held clicker. This ties the presenter to the computer or needs extra hardware. Simple rule-based gesture detectors depend on hand-tuned thresholds and fail when the hand is tilted, closer or farther away, or when the light changes.
@@ -53,8 +53,8 @@ Source and instructions to obtain it: see [`data/README.md`](data/README.md).
 
 ## Run locally
 ```bash
-git clone https://github.com/YOUR-USERNAME/gestureslide.git
-cd gestureslide
+git clone https://github.com/santhinimarimuthu20-ux/Gestureslide.git
+cd Gestureslide/gestureslide
 python -m venv venv
 venv\Scripts\activate            # Windows   (Linux/Mac: source venv/bin/activate)
 pip install -r requirements.txt
@@ -114,12 +114,14 @@ The hard test set is the test data changed by the same rotation, scaling and noi
 ![Web app](docs/screenshots/05_web_app.png)
 
 ## Deployment (Streamlit Community Cloud)
-1. Push this repository to GitHub (make sure `data/gestures.csv` and `models/gesture_model_aug.pkl` are included).
+1. Push the repository to GitHub (make sure `data/gestures.csv` and `models/gesture_model_aug.pkl` are included). Put `packages.txt` in the repository root.
 2. Open https://share.streamlit.io, sign in with GitHub and choose **Create app**.
-3. Select the repository, branch `main` and main file `app.py`.
+3. Select the repository `santhinimarimuthu20-ux/Gestureslide`, branch `main` and main file `gestureslide/app.py`.
 4. In **Advanced settings** choose **Python 3.11**.
 5. Click **Deploy**, wait for the build, and test **Photo mode**.
 6. Copy the app URL into the table at the top of this README.
+
+Deployed application: https://gestureslide-santhini.streamlit.app
 
 The app can also be deployed on Hugging Face Spaces (Streamlit SDK) with the same files.
 
